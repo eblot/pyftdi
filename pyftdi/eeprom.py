@@ -498,6 +498,10 @@ class FtdiEeprom:
             chn = mobj.group(1)
             if value == 'UART':
                 val = 0
+            elif (self.device_version == 0x0900 and chn == 'a'
+                  and value in ('0', '1', '2', '4', '8')):
+                # FT232H configuration exports encode this field as a number.
+                val = int(value)
             else:
                 val = self.CHANNEL[value]
             if self.device_version == 0x0700 and chn in 'ab':

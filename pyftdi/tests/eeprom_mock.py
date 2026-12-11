@@ -6,6 +6,7 @@
 """Mock eeprom tests that can be run in CI without a device connected."""
 
 import logging
+from io import StringIO
 from os import environ
 from sys import modules, stdout
 from unittest import TestCase, TestLoader, TestSuite, main as ut_main
@@ -372,6 +373,19 @@ class EepromMirrorFt230xTestCase(NonMirroredEepromTestCase, TestCase):
 class EepromNonMirroredFt232hTestCase(NonMirroredEepromTestCase, TestCase):
     TEST_CONFIG_FILENAME = 'pyftdi/tests/resources/ft232h.yaml'
     DEVICE_CAN_MIRROR = True
+
+    def test_load_numeric_channel_type(self):
+        """Load the numeric channel modes written by FT232H INI exports."""
+        eeprom = FtdiEeprom()
+        eeprom.set_test_mode(True)
+        eeprom.open(self.url, ignore=True)
+        self.addCleanup(eeprom.close)
+        eeprom.erase(0)
+        for mode in (1, 2, 4, 8, 0):
+            with self.subTest(mode=mode):
+                config = StringIO(f'[values]\nchannel_a_type = {mode}\n')
+                eeprom.load_config(config)
+                self.assertEqual(eeprom.data[0] & 0x0f, mode)
 
 
 class EepromNonMirroredFt2232hTestCase(NonMirroredEepromTestCase, TestCase):
