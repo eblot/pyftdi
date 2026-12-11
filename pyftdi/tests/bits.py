@@ -65,10 +65,10 @@ class BitSequenceTestCase(TestCase):
         self.assertLessEqual(self.bs6, self.bs5)
 
     def test_cmp(self):
-        self.assertTrue(self.bs1 == self.bs1)
+        self.assertEqual(self.bs1, BitSequence(0x01, msb=True, length=8))
         self.assertTrue(self.bs1 != self.bs2)
         self.assertTrue(self.bs2 != BitSequence(0x02, msb=True, length=4))
-        self.assertTrue(self.bzs2 == self.bzs2)
+        self.assertEqual(self.bzs2, BitZSequence('0Z1'))
         self.assertTrue(self.bzs1 != self.bzs2)
         self.assertTrue(self.bs1 == self.bzs1)
         self.assertTrue(self.bzs1 == self.bs1)
